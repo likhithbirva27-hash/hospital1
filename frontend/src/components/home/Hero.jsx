@@ -43,7 +43,7 @@ export const Hero = () => {
           </div>
           <LocationPill className="mt-10" testId="hero-location-pill">{t.pill}</LocationPill>
           <div className="relative mt-10 hidden max-w-xl overflow-hidden rounded-[20px] lg:block">
-            <img src={IMG.hero} alt={t.alts.hero} className="aspect-[16/7] w-full object-cover object-[45%_center]" fetchpriority="high" />
+            <img src={IMG.hero} alt={t.alts.hero} className="aspect-[16/7] w-full object-cover object-[45%_center]" fetchPriority="high" />
           </div>
         </div>
         <div className="lg:col-span-5"><HeroForm /></div>
