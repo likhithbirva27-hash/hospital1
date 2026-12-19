@@ -21,4 +21,4 @@ export const TREATMENT_META = {
 
 export const TREATMENT_IDS = Object.keys(TREATMENT_META);
 export const COUNTRY_KEYS = ["Bangladesh", "Nepal", "Myanmar", "Gulf Countries", "Africa", "Canada", "Australia", "USA", "Other"];
-export const PAGES = ["/", "/treatments", "/hospitals", "/how-it-works", "/about", "/contact", "/privacy", "/terms"];
+export const PAGES = ["/", "/treatments", "/hospitals", "/doctors", "/costs", "/how-it-works", "/about", "/contact", "/privacy", "/terms"];

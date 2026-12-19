@@ -11,7 +11,9 @@ Bilingual (English + Arabic) medical-tourism website for HealthCoCare, built wit
 | Domain, WhatsApp, phone, email, office address, hours, licence no., trust numbers, Google Analytics ID, Google Maps embed, social links, partner hospitals, case managers | **`frontend/src/config/site.js`** (the one file for all public details) |
 | SMTP / email settings for **shared hosting** | `frontend/public/mail/config.php` |
 | SMTP / email settings for **VPS with backend** | `backend/.env` (`SMTP_*`, `ENQUIRY_TO`) |
-| Partner hospital logos | put files in `frontend/public/images/partners/` and set `logo: "/images/partners/name.png"` in `site.js` |
+| Partner hospitals, doctors and treatment costs | **`frontend/src/config/directory.js`** (or the dashboard's **Directory** tab on a VPS, see below) |
+| Partner hospital logos | put files in `frontend/public/images/partners/` and set `logo: "/images/partners/name.png"` in `directory.js` |
+| Doctor photos | put files in `frontend/public/images/doctors/` and set `photo` in `directory.js` (only with the doctor's written consent) |
 | Case manager photos | `frontend/public/images/team/` and set `photo` in `site.js` |
 
 Everything shown in **[square brackets]** on the site is a placeholder. Search the site for `[` before launch.
@@ -19,6 +21,13 @@ Everything shown in **[square brackets]** on the site is a placeholder. Search t
 - **WhatsApp:** set `whatsapp` to digits only in international format (e.g. `9715XXXXXXXX`). Until it is set, every WhatsApp button opens the Contact page instead, so no button is broken.
 - **Partner hospitals:** list only hospitals with a signed agreement. The site says so on the Hospitals page.
 - **Patient stories:** publish only with written consent.
+
+### Hospitals, doctors and treatment costs
+The site has a hospital directory (`/hospitals`), a doctor directory (`/doctors`), a treatment costs page (`/costs`) and a site search (`/search`). Each treatment page also shows its prices, doctors and hospitals.
+- The starter lists are in `frontend/src/config/directory.js`. Every entry is a placeholder in [square brackets].
+- List only hospitals with a signed agreement, only doctors who agreed in writing to be listed, and only "from" prices the hospital confirmed in writing.
+- `speciality` / `specialities` use the treatment ids: `cardiac`, `orthopaedics`, `oncology`, `fertility`, `transplant`, `neuro`, `cosmetic`, `dental`.
+- With the backend (Option B), the team can add, edit, hide and delete entries in `/admin` → **Directory**. As soon as a list (hospitals, doctors or costs) has one published entry there, the website shows the dashboard list for it instead of `directory.js`. Doctors are linked to hospitals by the hospital's id, so add hospitals in the dashboard before their doctors.
 
 ### Text and translations
 - English copy: `frontend/src/i18n/en.js`

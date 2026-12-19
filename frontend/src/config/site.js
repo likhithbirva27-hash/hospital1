@@ -50,12 +50,8 @@ export const SITE = {
   enquiryMode: "auto",
   phpEndpoint: "/mail/send.php",
 
-  // Partner hospitals — add ONLY hospitals with a signed agreement. logo = path in /public, e.g. "/images/partners/xyz.png"
-  partners: [
-    { name: "[Partner hospital]", city: "[City]", accreditation: "[JCI / NABH]", specialities: "[Specialities]", logo: "" },
-    { name: "[Partner hospital]", city: "[City]", accreditation: "[JCI / NABH]", specialities: "[Specialities]", logo: "" },
-    { name: "[Partner hospital]", city: "[City]", accreditation: "[JCI / NABH]", specialities: "[Specialities]", logo: "" },
-  ],
+  // Partner hospitals, doctors and treatment costs now live in src/config/directory.js
+  // (or in the dashboard's Directory tab when the backend is installed).
 
   // Case managers shown on the About page. photo = path in /public, e.g. "/images/team/name.jpg"
   team: [

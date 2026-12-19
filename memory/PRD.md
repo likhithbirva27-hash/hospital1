@@ -41,3 +41,11 @@ Website, treatment pages, hospital page, how-it-works/visa page, enquiry form + 
 - P1: Email alert per new enquiry; medical report upload
 - P1: Country landing pages; local-language pages (Bengali, Nepali, Arabic, French)
 - P2: Patient stories/testimonials (real only), blog for SEO
+
+## Portal update (2026-12-19)
+- Client references: vaidam.com, medsurgeindia.com (healthorioles.com did not load). Direction: medical travel portal.
+- Home: site search + short enquiry form (with report upload and consent) in the hero, treatment costs, doctors, medical visa section, extra FAQs
+- New pages: /hospitals (filters: search, city, speciality, accreditation), /doctors (search, speciality, hospital), /costs (by speciality), /search
+- Treatment pages show their prices, doctors and hospitals
+- Data: frontend/src/config/directory.js (placeholders); backend /api/directory/{hospitals|doctors|costs} with admin CRUD and a Directory tab in /admin; site uses the dashboard list once it has a published entry
+- Contact form prefilled from ?treatment=&hospital=&doctor= links

@@ -36,6 +36,9 @@ export const Footer = () => {
           <p className="eyebrow text-[var(--teal-soft)]">{f.company}</p>
           <ul className="mt-4 space-y-2 text-sm text-slate-200">
             <li><Link className="hover:text-white" to={P("/about")} data-testid="footer-about">{t.nav.about}</Link></li>
+            <li><Link className="hover:text-white" to={P("/hospitals")} data-testid="footer-hospitals">{t.nav.hospitals}</Link></li>
+            <li><Link className="hover:text-white" to={P("/doctors")} data-testid="footer-doctors">{t.nav.doctors}</Link></li>
+            <li><Link className="hover:text-white" to={P("/costs")} data-testid="footer-costs">{t.nav.costs}</Link></li>
             <li><Link className="hover:text-white" to={P("/contact")} data-testid="footer-contact">{t.nav.contact}</Link></li>
             <li><Link className="hover:text-white" to={P("/privacy")} data-testid="footer-privacy">{f.privacy}</Link></li>
             <li><Link className="hover:text-white" to={P("/terms")} data-testid="footer-terms">{f.terms}</Link></li>

@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { Phone, Mail, Clock3, MapPin } from "lucide-react";
 import { Seo } from "../components/site/Seo";
 import { PageHero } from "../components/site/PageHero";
@@ -6,6 +7,7 @@ import { WaAnchor, WaIcon } from "../components/site/WhatsAppFab";
 import { BTN_SECONDARY } from "../components/site/brand";
 import { useT } from "../i18n";
 import { SITE, telLink, mailLink } from "../config/site";
+import en from "../i18n/en";
 
 const Line = ({ icon: Icon, label, value, href, testId }) => (
   <li className="flex items-start gap-4 border-t border-[var(--line)] py-4" data-testid={testId}>
@@ -58,12 +60,19 @@ const OfficeCard = () => {
 export default function Contact() {
   const t = useT();
   const pg = t.pages.contact;
+  // Links from hospital, doctor and cost cards pre-fill the form: ?treatment=<id>&hospital=<name>&doctor=<name>
+  const [params] = useSearchParams();
+  const treatmentId = params.get("treatment") || "";
+  const treatment = en.treatments[treatmentId] ? en.treatments[treatmentId].name : "";
+  const hospital = (params.get("hospital") || "").slice(0, 120);
+  const doctor = (params.get("doctor") || "").slice(0, 120);
+  const message = doctor ? t.form.prefillDoctor(doctor) : hospital ? t.form.prefillHospital(hospital) : "";
   return (
     <>
       <Seo title={pg.seoTitle} description={pg.seoDesc} path="/contact" />
       <PageHero testId="contact-hero" eyebrow={pg.eyebrow} title={pg.title} accent={pg.accent} intro={pg.intro} aside={<ContactCard />} />
       <OfficeCard />
-      <EnquirySection />
+      <EnquirySection key={`${treatment}|${message}`} defaultTreatment={treatment} defaultMessage={message} />
     </>
   );
 }

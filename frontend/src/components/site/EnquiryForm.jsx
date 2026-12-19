@@ -27,7 +27,7 @@ const Field = ({ label, children, id }) => (
   </div>
 );
 
-const Files = ({ files, setFiles, setError, t }) => {
+const Files = ({ files, setFiles, setError, t, ip = "", compact = false }) => {
   const ref = useRef(null);
   const add = (list) => {
     const next = [...files];
@@ -40,12 +40,12 @@ const Files = ({ files, setFiles, setError, t }) => {
     setFiles(next);
   };
   return (
-    <div className="space-y-2 sm:col-span-2">
-      <Label htmlFor="reports" className="text-sm font-semibold text-[var(--ink)]">{t.reports}</Label>
-      <div className="rounded-md border border-dashed border-[var(--line)] bg-[var(--surface-alt)] p-4">
-        <input ref={ref} id="reports" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only"
-          onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ""; }} data-testid="enquiry-files-input" />
-        <button type="button" onClick={() => ref.current?.click()} className={BTN_GHOST} data-testid="enquiry-files-button"><Paperclip className="h-4 w-4" />{t.reportsBtn}</button>
+    <div className={`space-y-2 ${compact ? "" : "sm:col-span-2"}`}>
+      <Label htmlFor={`${ip}reports`} className="text-sm font-semibold text-[var(--ink)]">{t.reports}</Label>
+      <div className={`rounded-md border border-dashed border-[var(--line)] bg-[var(--surface-alt)] ${compact ? "p-3" : "p-4"}`}>
+        <input ref={ref} id={`${ip}reports`} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="sr-only"
+          onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ""; }} data-testid={`${ip}enquiry-files-input`} />
+        <button type="button" onClick={() => ref.current?.click()} className={BTN_GHOST} data-testid={`${ip}enquiry-files-button`}><Paperclip className="h-4 w-4" />{t.reportsBtn}</button>
         <p className="mt-2 text-[13px] text-[var(--ink-muted)]">{t.reportsHint}</p>
         {files.length > 0 && (
           <ul className="mt-3 space-y-2" data-testid="enquiry-files-list">
@@ -74,12 +74,15 @@ const Success = ({ f, t, onReset }) => (
   </div>
 );
 
-export const EnquiryForm = ({ defaultTreatment = "" }) => {
+// compact: the short form used in the home page hero (no email or message box).
+// idPrefix keeps field ids unique when two forms are on the same page.
+export const EnquiryForm = ({ defaultTreatment = "", defaultMessage = "", compact = false, idPrefix = "" }) => {
+  const ip = idPrefix;
   const T = useT();
   const t = T.form;
   const P = usePath();
   const { pathname } = useLocation();
-  const [f, setF] = useState({ ...EMPTY, treatment: defaultTreatment });
+  const [f, setF] = useState({ ...EMPTY, treatment: defaultTreatment, message: defaultMessage });
   const [files, setFiles] = useState([]);
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState("idle");
@@ -110,40 +113,45 @@ export const EnquiryForm = ({ defaultTreatment = "" }) => {
 
   if (state === "done") return <Success f={f} t={t} onReset={reset} />;
 
+  const span = compact ? "" : "sm:col-span-2";
   return (
-    <form onSubmit={submit} noValidate={false} className="grid gap-5 rounded-[20px] border border-[var(--line)] bg-white p-6 text-[var(--ink)] shadow-[var(--shadow-card)] sm:grid-cols-2 sm:p-8" data-testid="enquiry-form">
-      <Field label={t.name} id="name"><Input id="name" required minLength={2} value={f.name} onChange={set("name")} className={field} placeholder={t.namePh} data-testid="enquiry-name-input" /></Field>
-      <Field label={t.country} id="country">
-        <Select value={f.country} onValueChange={set("country")} dir={T.dir}>
-          <SelectTrigger id="country" className={field} data-testid="enquiry-country-select"><SelectValue placeholder={t.countryPh} /></SelectTrigger>
-          <SelectContent>{COUNTRY_KEYS.map((c) => <SelectItem key={c} value={c} data-testid={`country-option-${c}`}>{T.countries[c]}</SelectItem>)}</SelectContent>
-        </Select>
-      </Field>
-      <Field label={t.whatsapp} id="whatsapp"><Input id="whatsapp" dir="ltr" type="tel" required value={f.whatsapp} onChange={set("whatsapp")} className={`${field} rtl:text-right`} placeholder={t.whatsappPh} data-testid="enquiry-whatsapp-input" /></Field>
-      <Field label={t.email} id="email"><Input id="email" dir="ltr" type="email" value={f.email} onChange={set("email")} className={`${field} rtl:text-right`} placeholder={t.emailPh} data-testid="enquiry-email-input" /></Field>
-      <div className="sm:col-span-2">
-        <Field label={t.treatment} id="treatment">
+    <form onSubmit={submit} noValidate={false} className={`grid gap-5 rounded-[20px] border border-[var(--line)] bg-white text-[var(--ink)] shadow-[var(--shadow-card)] ${compact ? "p-6" : "p-6 sm:grid-cols-2 sm:p-8"}`} data-testid={`${ip}enquiry-form`}>
+      <Field label={t.name} id={`${ip}name`}><Input id={`${ip}name`} required minLength={2} value={f.name} onChange={set("name")} className={field} placeholder={t.namePh} data-testid={`${ip}enquiry-name-input`} /></Field>
+      <div className={compact ? "grid gap-5 sm:grid-cols-2" : "contents"}>
+        <Field label={t.country} id={`${ip}country`}>
+          <Select value={f.country} onValueChange={set("country")} dir={T.dir}>
+            <SelectTrigger id={`${ip}country`} className={field} data-testid={`${ip}enquiry-country-select`}><SelectValue placeholder={t.countryPh} /></SelectTrigger>
+            <SelectContent>{COUNTRY_KEYS.map((c) => <SelectItem key={c} value={c} data-testid={`${ip}country-option-${c}`}>{T.countries[c]}</SelectItem>)}</SelectContent>
+          </Select>
+        </Field>
+        <Field label={t.whatsapp} id={`${ip}whatsapp`}><Input id={`${ip}whatsapp`} dir="ltr" type="tel" required value={f.whatsapp} onChange={set("whatsapp")} className={`${field} rtl:text-right`} placeholder={t.whatsappPh} data-testid={`${ip}enquiry-whatsapp-input`} /></Field>
+      </div>
+      {!compact && <Field label={t.email} id={`${ip}email`}><Input id={`${ip}email`} dir="ltr" type="email" value={f.email} onChange={set("email")} className={`${field} rtl:text-right`} placeholder={t.emailPh} data-testid={`${ip}enquiry-email-input`} /></Field>}
+      <div className={span}>
+        <Field label={t.treatment} id={`${ip}treatment`}>
           <Select value={f.treatment} onValueChange={set("treatment")} dir={T.dir}>
-            <SelectTrigger id="treatment" className={field} data-testid="enquiry-treatment-select"><SelectValue placeholder={t.treatmentPh} /></SelectTrigger>
+            <SelectTrigger id={`${ip}treatment`} className={field} data-testid={`${ip}enquiry-treatment-select`}><SelectValue placeholder={t.treatmentPh} /></SelectTrigger>
             <SelectContent>{TREATMENT_VALUES.map((v, i) => <SelectItem key={v} value={v}>{i < TREATMENT_IDS.length ? T.treatments[TREATMENT_IDS[i]].name : T.notSure}</SelectItem>)}</SelectContent>
           </Select>
         </Field>
       </div>
-      <div className="sm:col-span-2">
-        <Field label={t.message} id="message"><Textarea id="message" rows={4} value={f.message} onChange={set("message")} className="rounded-md border-[var(--line)] text-base" placeholder={t.messagePh} data-testid="enquiry-message-input" /></Field>
-      </div>
-      <Files files={files} setFiles={(v) => { setFiles(v); }} setError={setError} t={t} />
+      {!compact && (
+        <div className="sm:col-span-2">
+          <Field label={t.message} id={`${ip}message`}><Textarea id={`${ip}message`} rows={4} value={f.message} onChange={set("message")} className="rounded-md border-[var(--line)] text-base" placeholder={t.messagePh} data-testid={`${ip}enquiry-message-input`} /></Field>
+        </div>
+      )}
+      <Files files={files} setFiles={setFiles} setError={setError} t={t} ip={ip} compact={compact} />
       <input type="text" name="website" value={f.website} onChange={set("website")} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
-      <label className="flex items-start gap-3 text-sm leading-relaxed text-[var(--ink)] sm:col-span-2" data-testid="enquiry-consent-label">
-        <Checkbox checked={consent} onCheckedChange={(v) => setConsent(!!v)} required className="mt-0.5" data-testid="enquiry-consent-checkbox" aria-required="true" />
-        <span>{t.consentA} <Link to={P("/privacy")} target="_blank" className="font-semibold text-[var(--teal-strong)] underline" data-testid="enquiry-privacy-link">{t.consentLink}</Link>{t.consentB} <span className="text-[var(--care-red)]">*</span></span>
+      <label className={`flex items-start gap-3 text-sm leading-relaxed text-[var(--ink)] ${span}`} data-testid={`${ip}enquiry-consent-label`}>
+        <Checkbox checked={consent} onCheckedChange={(v) => setConsent(!!v)} required className="mt-0.5" data-testid={`${ip}enquiry-consent-checkbox`} aria-required="true" />
+        <span>{t.consentA} <Link to={P("/privacy")} target="_blank" className="font-semibold text-[var(--teal-strong)] underline" data-testid={`${ip}enquiry-privacy-link`}>{t.consentLink}</Link>{t.consentB} <span className="text-[var(--care-red)]">*</span></span>
       </label>
-      {error && <p className="text-sm font-medium text-[var(--care-red)] sm:col-span-2" role="alert" data-testid="enquiry-error">{error}</p>}
-      <button type="submit" disabled={state === "loading"} data-testid="enquiry-submit-button"
-        className="group inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-[var(--navy)] px-8 text-base font-semibold text-white transition-colors duration-300 hover:bg-[var(--navy-deep)] disabled:opacity-60 sm:col-span-2">
+      {error && <p className={`text-sm font-medium text-[var(--care-red)] ${span}`} role="alert" data-testid={`${ip}enquiry-error`}>{error}</p>}
+      <button type="submit" disabled={state === "loading"} data-testid={`${ip}enquiry-submit-button`}
+        className={`group inline-flex h-14 items-center justify-center gap-3 rounded-xl bg-[var(--navy)] px-8 text-base font-semibold text-white transition-colors duration-300 hover:bg-[var(--navy-deep)] disabled:opacity-60 ${span}`}>
         {state === "loading" ? <><Loader2 className="h-5 w-5 animate-spin" />{t.sending}</> : <>{t.submit} <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100" /></>}
       </button>
-      <p className="text-[13px] text-[var(--ink-muted)] sm:col-span-2">{t.privacyNote}</p>
+      <p className={`text-[13px] text-[var(--ink-muted)] ${span}`}>{t.privacyNote}</p>
     </form>
   );
 };

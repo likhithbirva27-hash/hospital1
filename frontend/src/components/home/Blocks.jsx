@@ -122,7 +122,7 @@ export const Faq = () => {
   );
 };
 
-export const EnquirySection = ({ defaultTreatment = "", title, accent }) => {
+export const EnquirySection = ({ defaultTreatment = "", defaultMessage = "", title, accent }) => {
   const t = useT();
   const e = t.enquiry;
   return (
@@ -135,7 +135,7 @@ export const EnquirySection = ({ defaultTreatment = "", title, accent }) => {
             <WaIcon className="h-5 w-5" /> {t.wa.chat} · <bdi>{SITE.whatsappDisplay}</bdi>
           </WaAnchor>
         </div>
-        <div className="lg:col-span-7"><EnquiryForm defaultTreatment={defaultTreatment} /></div>
+        <div className="lg:col-span-7"><EnquiryForm defaultTreatment={defaultTreatment} defaultMessage={defaultMessage} /></div>
       </div>
     </section>
   );

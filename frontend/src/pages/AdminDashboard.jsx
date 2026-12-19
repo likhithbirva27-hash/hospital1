@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { BrandLogo } from "../components/site/Logo";
 import { GrowthGuide } from "../components/admin/GrowthGuide";
+import { DirectoryManager } from "../components/admin/DirectoryManager";
 import { WaIcon } from "../components/site/WhatsAppFab";
 import { api, BACKEND_URL } from "../lib/api";
 import { Paperclip } from "lucide-react";
@@ -100,7 +101,7 @@ export default function AdminDashboard() {
       <main className="mx-auto max-w-7xl px-6 py-10">
         <h1 className="font-display text-4xl text-[var(--navy)]">Patient enquiries</h1>
         <Tabs defaultValue="leads" className="mt-6">
-          <TabsList><TabsTrigger value="leads" data-testid="tab-leads">Leads</TabsTrigger><TabsTrigger value="guide" data-testid="tab-guide">Growth guide</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="leads" data-testid="tab-leads">Leads</TabsTrigger><TabsTrigger value="directory" data-testid="tab-directory">Directory</TabsTrigger><TabsTrigger value="guide" data-testid="tab-guide">Growth guide</TabsTrigger></TabsList>
           <TabsContent value="leads" className="mt-6">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Stat id="total" label="Total" value={data.total} />
@@ -127,6 +128,7 @@ export default function AdminDashboard() {
               {loading && <div className="grid place-items-center p-10"><Loader2 className="h-6 w-6 animate-spin" /></div>}
             </div>
           </TabsContent>
+          <TabsContent value="directory" className="mt-6"><DirectoryManager /></TabsContent>
           <TabsContent value="guide" className="mt-6"><GrowthGuide /></TabsContent>
         </Tabs>
       </main>

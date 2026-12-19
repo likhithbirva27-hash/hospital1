@@ -18,7 +18,7 @@ from typing import Annotated, Optional, Literal
 import bcrypt
 import jwt
 from bson import ObjectId
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, Form, File, UploadFile
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, Form, File, UploadFile, Body
 from fastapi.responses import StreamingResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
@@ -42,6 +42,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
         IndexModel([("status", ASCENDING)], name="status"),
     ],
+    "directory": [IndexModel([("kind", ASCENDING), ("order", ASCENDING)], name="kind_order")],
 }
 
 
@@ -119,6 +120,84 @@ class EnquiryIn(BaseModel):
         if v and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", v):
             raise ValueError("Please enter a valid email")
         return v
+
+
+# ---------------------------------------------------------------------------
+# Directory: partner hospitals, doctors and treatment costs shown on the site.
+# Public GET returns published entries only; changes need the admin login.
+# ---------------------------------------------------------------------------
+TreatmentId = Literal["cardiac", "orthopaedics", "oncology", "fertility", "transplant", "neuro", "cosmetic", "dental"]
+DirectoryKind = Literal["hospitals", "doctors", "costs"]
+IMAGE_RE = re.compile(r"https://[^\s\"'<>]{1,392}|/(?!/)[^\s\"'<>]{0,399}")
+
+
+class Localized(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    en: str = Field(default="", max_length=800)
+    ar: str = Field(default="", max_length=800)
+
+
+class DirectoryBase(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    published: bool = True
+    order: int = Field(default=0, ge=0, le=10000)
+
+
+def _image(v: str) -> str:
+    v = (v or "").strip()
+    if v and not IMAGE_RE.fullmatch(v):
+        raise ValueError("Image must be an https:// link or a path starting with /")
+    return v
+
+
+class HospitalIn(DirectoryBase):
+    name: str = Field(min_length=2, max_length=160)
+    city: str = Field(default="", max_length=80)
+    accreditation: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=6)
+    beds: str = Field(default="", max_length=20)
+    since: str = Field(default="", max_length=20)
+    specialities: list[TreatmentId] = Field(default_factory=list, max_length=8)
+    logo: str = Field(default="", max_length=400)
+    about: Localized = Field(default_factory=Localized)
+
+    @field_validator("logo")
+    @classmethod
+    def logo_ok(cls, v: str) -> str:
+        return _image(v)
+
+
+class DoctorIn(DirectoryBase):
+    name: str = Field(min_length=2, max_length=120)
+    title: Localized = Field(default_factory=Localized)
+    speciality: TreatmentId
+    hospitalId: str = Field(default="", max_length=60)
+    experience: str = Field(default="", max_length=20)
+    qualifications: str = Field(default="", max_length=200)
+    languages: str = Field(default="", max_length=120)
+    photo: str = Field(default="", max_length=400)
+
+    @field_validator("photo")
+    @classmethod
+    def photo_ok(cls, v: str) -> str:
+        return _image(v)
+
+
+class CostIn(DirectoryBase):
+    treatment: TreatmentId
+    procedure: Localized
+    priceFromUsd: str = Field(default="", max_length=20)
+    stayIndia: str = Field(default="", max_length=20)
+    stayHospital: str = Field(default="", max_length=20)
+
+    @field_validator("procedure")
+    @classmethod
+    def procedure_named(cls, v: Localized):
+        if not v.en.strip():
+            raise ValueError("Give the procedure an English name")
+        return v
+
+
+DIRECTORY_MODELS: dict[str, type[DirectoryBase]] = {"hospitals": HospitalIn, "doctors": DoctorIn, "costs": CostIn}
 
 
 class StatusIn(BaseModel):
@@ -339,6 +418,64 @@ async def update_enquiry(enq_id: str, body: StatusIn, _: dict = Depends(get_curr
     if not doc:
         raise HTTPException(404, "Not found")
     return Enquiry.from_mongo(doc).model_dump()
+
+
+def directory_out(doc: dict) -> dict:
+    out = {k: v for k, v in doc.items() if k not in ("_id", "kind")}
+    out["id"] = str(doc["_id"])
+    return out
+
+
+def directory_body(kind: str, body: dict) -> dict:
+    try:
+        return DIRECTORY_MODELS[kind].model_validate(body).model_dump()
+    except ValidationError as exc:
+        raise HTTPException(422, [{"msg": e["msg"], "loc": e["loc"]} for e in exc.errors()])
+
+
+@api.get("/directory/{kind}")
+async def list_directory(kind: DirectoryKind):
+    docs = await db.directory.find({"kind": kind, "published": True}).sort([("order", 1), ("_id", 1)]).to_list(1000)
+    return [directory_out(d) for d in docs]
+
+
+@api.get("/admin/directory/{kind}")
+async def admin_list_directory(kind: DirectoryKind, _: dict = Depends(get_current_user)):
+    docs = await db.directory.find({"kind": kind}).sort([("order", 1), ("_id", 1)]).to_list(1000)
+    return [directory_out(d) for d in docs]
+
+
+@api.post("/directory/{kind}", status_code=201)
+async def create_directory_item(kind: DirectoryKind, body: dict = Body(...), _: dict = Depends(get_current_user)):
+    data = directory_body(kind, body)
+    now = datetime.now(timezone.utc).isoformat()
+    res = await db.directory.insert_one({**data, "kind": kind, "created_at": now, "updated_at": now})
+    return directory_out(await db.directory.find_one({"_id": res.inserted_id}))
+
+
+@api.put("/directory/{kind}/{item_id}")
+async def update_directory_item(kind: DirectoryKind, item_id: str, body: dict = Body(...), _: dict = Depends(get_current_user)):
+    if not ObjectId.is_valid(item_id):
+        raise HTTPException(404, "Not found")
+    data = directory_body(kind, body)
+    doc = await db.directory.find_one_and_update(
+        {"_id": ObjectId(item_id), "kind": kind},
+        {"$set": {**data, "updated_at": datetime.now(timezone.utc).isoformat()}},
+        return_document=True,
+    )
+    if not doc:
+        raise HTTPException(404, "Not found")
+    return directory_out(doc)
+
+
+@api.delete("/directory/{kind}/{item_id}")
+async def delete_directory_item(kind: DirectoryKind, item_id: str, _: dict = Depends(get_current_user)):
+    if not ObjectId.is_valid(item_id):
+        raise HTTPException(404, "Not found")
+    res = await db.directory.delete_one({"_id": ObjectId(item_id), "kind": kind})
+    if res.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
 
 
 app.include_router(api)
