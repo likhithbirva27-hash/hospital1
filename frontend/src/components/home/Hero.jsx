@@ -1,38 +1,22 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Plane, ShieldCheck, BadgeCheck, Building2, Clock3, Languages } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, Clock3, Languages } from "lucide-react";
 import { WaAnchor, WaIcon } from "../site/WhatsAppFab";
 import { BTN_PRIMARY, BTN_SECONDARY, LocationPill, TaglineRule } from "../site/brand";
 import { useT, usePath } from "../../i18n";
 import { IMG } from "../../config/media";
+import { EnquiryForm } from "../site/EnquiryForm";
+import { SiteSearch } from "../portal/Directory";
 
-const RotatingBadge = ({ text }) => (
-  <div className="absolute -start-5 bottom-10 z-20 h-28 w-28 sm:-start-10 sm:h-32 sm:w-32" aria-hidden>
-    <svg viewBox="0 0 200 200" className="spin-slow h-full w-full">
-      <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-      <circle cx="100" cy="100" r="98" fill="#077a78" />
-      {text && <text fontSize="14" fill="#fff" fontWeight="600"><textPath href="#circ" textLength="486" lengthAdjust="spacingAndGlyphs">{text}</textPath></text>}
-    </svg>
-    <span className="absolute inset-0 m-auto grid h-10 w-10 place-items-center rounded-md bg-white text-2xl font-bold text-[var(--care-red)] sm:h-12 sm:w-12">+</span>
-  </div>
-);
-
-const HeroVisual = () => {
+// Short enquiry form in the hero, as on the reference sites the client chose
+const HeroForm = () => {
   const t = useT();
   return (
-    <div className="fade-in relative mx-auto w-full max-w-xl lg:max-w-none" style={{ animationDelay: "0.15s" }}>
-      <div className="relative aspect-[5/4] overflow-hidden rounded-[20px] bg-[var(--surface-alt)] shadow-[var(--shadow-raised)] lg:aspect-[1/1]">
-        <img src={IMG.hero} alt={t.alts.hero} className="h-full w-full object-cover object-[45%_center]" fetchpriority="high" />
+    <div className="fade-in relative" style={{ animationDelay: "0.15s" }} data-testid="hero-form">
+      <div className="rounded-t-[20px] bg-[var(--navy)] px-6 py-5 text-white">
+        <h2 className="font-display text-xl leading-snug sm:text-2xl">{t.portal.heroForm.title}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-200">{t.portal.heroForm.body}</p>
       </div>
-      <div className="absolute -end-2 top-8 z-20 flex items-center gap-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3 shadow-[var(--shadow-raised)] sm:-end-6">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--teal-soft)]"><Plane className="h-5 w-5 text-[var(--teal-strong)] rtl:-scale-x-100" /></span>
-        <span className="text-sm leading-tight text-[var(--ink)]"><b className="block text-[var(--navy)]">{t.hero.chip1}</b>{t.hero.chip1b}</span>
-      </div>
-      <div className="absolute -bottom-6 end-4 z-20 flex items-center gap-3 rounded-xl border border-[var(--line)] bg-white px-4 py-3 shadow-[var(--shadow-raised)]">
-        <ShieldCheck className="h-6 w-6 text-[var(--teal-strong)]" />
-        <span className="text-sm font-medium text-[var(--ink)]">{t.hero.chip2}</span>
-      </div>
-      {/* Curved text only renders reliably in Latin script; the Arabic page shows the mark without text */}
-      <RotatingBadge text={t.dir === "ltr" ? `${t.tagline} • ${t.pill} • ` : ""} />
+      <div className="[&>form]:rounded-t-none [&>div]:rounded-t-none"><EnquiryForm compact idPrefix="hero-" /></div>
     </div>
   );
 };
@@ -50,15 +34,19 @@ export const Hero = () => {
             {t.hero.title} <span className="text-[var(--teal)]">{t.hero.accent}</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-relaxed text-[var(--ink-muted)] md:text-lg">{t.hero.body}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <SiteSearch className="mt-8" testId="hero-search" />
+          <div className="mt-6 flex flex-wrap gap-3">
             <Link to={P("/contact")} data-testid="hero-enquiry-button" className={`group ${BTN_PRIMARY}`}>
               {t.nav.cta} <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100" />
             </Link>
             <WaAnchor location="hero" testId="hero-whatsapp-button" className={BTN_SECONDARY}><WaIcon className="h-5 w-5" /> {t.wa.chat}</WaAnchor>
           </div>
           <LocationPill className="mt-10" testId="hero-location-pill">{t.pill}</LocationPill>
+          <div className="relative mt-10 hidden max-w-xl overflow-hidden rounded-[20px] lg:block">
+            <img src={IMG.hero} alt={t.alts.hero} className="aspect-[16/7] w-full object-cover object-[45%_center]" fetchPriority="high" />
+          </div>
         </div>
-        <div className="lg:col-span-5"><HeroVisual /></div>
+        <div className="lg:col-span-5"><HeroForm /></div>
       </div>
     </section>
   );

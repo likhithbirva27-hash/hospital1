@@ -7,7 +7,7 @@ const root = path.join(__dirname, "..");
 const config = fs.readFileSync(path.join(root, "src/config/site.js"), "utf8");
 const url = (config.match(/url:\s*"([^"]+)"/) || [])[1].replace(/\/$/, "");
 const treatments = ["cardiac", "orthopaedics", "oncology", "fertility", "transplant", "neuro", "cosmetic", "dental"];
-const pages = ["/", "/treatments", ...treatments.map((t) => `/treatments/${t}`), "/hospitals", "/how-it-works", "/about", "/contact", "/privacy", "/terms"];
+const pages = ["/", "/treatments", ...treatments.map((t) => `/treatments/${t}`), "/hospitals", "/doctors", "/costs", "/how-it-works", "/about", "/contact", "/privacy", "/terms"];
 const en = (p) => `${url}${p === "/" ? "/" : p}`;
 const ar = (p) => `${url}${p === "/" ? "/ar" : `/ar${p}`}`;
 const alt = (p) =>

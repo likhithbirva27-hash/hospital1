@@ -10,6 +10,9 @@ import Home from "./pages/Home";
 import Treatments from "./pages/Treatments";
 import TreatmentDetail from "./pages/TreatmentDetail";
 import Hospitals from "./pages/Hospitals";
+import Doctors from "./pages/Doctors";
+import Costs from "./pages/Costs";
+import SearchPage from "./pages/Search";
 import HowItWorks from "./pages/HowItWorks";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -45,6 +48,9 @@ const publicRoutes = [
   <Route key="tr" path="treatments" element={<Treatments />} />,
   <Route key="trd" path="treatments/:id" element={<TreatmentDetail />} />,
   <Route key="hos" path="hospitals" element={<Hospitals />} />,
+  <Route key="doc" path="doctors" element={<Doctors />} />,
+  <Route key="costs" path="costs" element={<Costs />} />,
+  <Route key="search" path="search" element={<SearchPage />} />,
   <Route key="how" path="how-it-works" element={<HowItWorks />} />,
   <Route key="about" path="about" element={<About />} />,
   <Route key="contact" path="contact" element={<Contact />} />,

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BrandLogo } from "./Logo";
 import { BTN_PRIMARY, LocationPill } from "./brand";
 import { useT, usePath, otherLangPath } from "../../i18n";
 
-const KEYS = [["treatments", "/treatments"], ["hospitals", "/hospitals"], ["how", "/how-it-works"], ["about", "/about"], ["contact", "/contact"]];
+const KEYS = [["treatments", "/treatments"], ["hospitals", "/hospitals"], ["doctors", "/doctors"], ["costs", "/costs"], ["how", "/how-it-works"], ["contact", "/contact"]];
+const MOBILE_KEYS = [["home", "/"], ["search", "/search"], ...KEYS.slice(0, 5), ["about", "/about"], ["contact", "/contact"]];
 
 const LangSwitch = ({ testId }) => {
   const t = useT();
@@ -41,6 +42,10 @@ const Actions = ({ open, setOpen, prefix }) => {
   const P = usePath();
   return (
     <div className="flex items-center gap-2">
+      <Link to={P("/search")} data-testid={`${prefix}-search`} aria-label={t.nav.search}
+        className="hidden h-11 w-11 place-items-center rounded-xl border border-[var(--line)] text-[var(--navy)] transition-colors hover:border-[var(--navy)] sm:grid">
+        <Search className="h-5 w-5" aria-hidden />
+      </Link>
       <LangSwitch testId={`${prefix}-lang-switch`} />
       <Link to={P("/contact")} data-testid={`${prefix}-cta-estimate`} className={`group hidden md:inline-flex ${BTN_PRIMARY}`}>
         {t.nav.cta} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45 rtl:-scale-x-100" />
@@ -86,7 +91,7 @@ export const Nav = () => {
         {open && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-x-3 top-20 z-[55] rounded-2xl bg-[var(--navy)] p-6 shadow-[var(--shadow-raised)] xl:hidden" data-testid="nav-mobile-menu">
-            {[["home", "/"], ...KEYS].map(([k, to]) => (
+            {MOBILE_KEYS.map(([k, to]) => (
               <Link key={k} to={P(to)} data-testid={`mobile-link-${k}`} className="font-display block border-b border-white/15 py-3 text-xl text-white">
                 {t.nav[k]}
               </Link>

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ArrowRight, MapPin, BadgeCheck, Stethoscope, Quote } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Quote } from "lucide-react";
 import { Reveal, SectionHead } from "../site/Motion";
 import { useT, usePath } from "../../i18n";
-import { SITE } from "../../config/site";
+import { HospitalCard } from "../portal/Directory";
+import { useDirectory } from "../../lib/directory";
 import { IMG, TREATMENT_IDS, TREATMENT_META } from "../../config/media";
 
 export const Specialities = () => {
@@ -40,19 +41,6 @@ export const Specialities = () => {
   );
 };
 
-export const PartnerCard = ({ p, i, labels }) => (
-  <div className="h-full rounded-xl border border-[var(--line)] bg-white p-6 shadow-[var(--shadow-card)]" data-testid={`partner-card-${i}`}>
-    <div className="flex items-start justify-between gap-4">
-      {p.logo ? <img src={p.logo} alt={`${p.name} logo`} className="h-14 w-28 object-contain" />
-        : <span className="grid h-14 w-28 place-items-center rounded-md border border-dashed border-[var(--line)] bg-[var(--surface-alt)] text-xs font-semibold text-[var(--ink-muted)]" data-testid={`partner-logo-slot-${i}`}>{labels.logo}</span>}
-      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--teal-soft)] px-3 py-1 text-xs font-semibold text-[var(--teal-strong)]"><BadgeCheck className="h-3.5 w-3.5" /><bdi>{p.accreditation}</bdi></span>
-    </div>
-    <h3 className="font-display mt-6 text-xl leading-tight text-[var(--navy)]"><bdi>{p.name}</bdi></h3>
-    <p className="mt-3 flex items-center gap-2 text-sm text-[var(--ink-muted)]"><MapPin className="h-4 w-4 text-[var(--teal-strong)]" /><bdi>{p.city}</bdi></p>
-    <p className="mt-1 flex items-center gap-2 text-sm text-[var(--ink-muted)]"><Stethoscope className="h-4 w-4 text-[var(--teal-strong)]" /><bdi>{p.specialities}</bdi></p>
-  </div>
-);
-
 export const PartnerNote = ({ text }) => (
   <p className="rounded-xl border border-[var(--flight-gold)] bg-[#fdf3df] px-5 py-4 text-sm font-medium text-[var(--ink)]" data-testid="partners-signed-note">{text}</p>
 );
@@ -60,6 +48,7 @@ export const PartnerNote = ({ text }) => (
 export const PartnersStrip = () => {
   const t = useT();
   const P = usePath();
+  const hospitals = useDirectory("hospitals").slice(0, 2);
   return (
     <section className="px-6 py-20 sm:py-28" data-testid="home-partners">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12">
@@ -72,7 +61,7 @@ export const PartnersStrip = () => {
           <SectionHead eyebrow={t.partners.eyebrow} title={t.partners.title} accent={t.partners.accent} />
           <p className="mt-5 max-w-lg text-base text-[var(--ink-muted)]">{t.partners.intro}</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {SITE.partners.slice(0, 2).map((p, i) => <PartnerCard key={i} p={p} i={i} labels={t.partners} />)}
+            {hospitals.map((h, i) => <HospitalCard key={h.id} h={h} i={i} />)}
           </div>
           <div className="mt-4"><PartnerNote text={t.partners.note} /></div>
           <Link to={P("/hospitals")} data-testid="home-partners-link" className="group mt-8 inline-flex items-center gap-2 font-semibold text-[var(--navy)]">
