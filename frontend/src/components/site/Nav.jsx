@@ -4,23 +4,10 @@ import { Menu, X, ArrowUpRight, Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BrandLogo } from "./Logo";
 import { BTN_PRIMARY, LocationPill } from "./brand";
-import { useT, usePath, otherLangPath } from "../../i18n";
+import { useT, usePath } from "../../i18n";
 
 const KEYS = [["treatments", "/treatments"], ["hospitals", "/hospitals"], ["doctors", "/doctors"], ["costs", "/costs"], ["how", "/how-it-works"], ["contact", "/contact"]];
 const MOBILE_KEYS = [["home", "/"], ["search", "/search"], ...KEYS.slice(0, 5), ["about", "/about"], ["contact", "/contact"]];
-
-const LangSwitch = ({ testId }) => {
-  const t = useT();
-  const { pathname } = useLocation();
-  return (
-    <Link to={otherLangPath(pathname)} data-testid={testId} aria-label={t.nav.switchLabel} hrefLang={t.lang === "ar" ? "en" : "ar"}
-      className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--line)] px-3 text-sm font-semibold text-[var(--navy)] transition-colors hover:border-[var(--navy)]" dir="ltr">
-      <span className={t.lang === "en" ? "text-[var(--teal-strong)]" : "text-[var(--ink-muted)]"}>EN</span>
-      <span className="text-[var(--line)]">|</span>
-      <span lang="ar" className={`font-arabic ${t.lang === "ar" ? "text-[var(--teal-strong)]" : "text-[var(--ink-muted)]"}`}>عربي</span>
-    </Link>
-  );
-};
 
 const Links = ({ prefix }) => {
   const t = useT();
@@ -46,7 +33,6 @@ const Actions = ({ open, setOpen, prefix }) => {
         className="hidden h-11 w-11 place-items-center rounded-xl border border-[var(--line)] text-[var(--navy)] transition-colors hover:border-[var(--navy)] sm:grid">
         <Search className="h-5 w-5" aria-hidden />
       </Link>
-      <LangSwitch testId={`${prefix}-lang-switch`} />
       <Link to={P("/contact")} data-testid={`${prefix}-cta-estimate`} className={`group hidden md:inline-flex ${BTN_PRIMARY}`}>
         {t.nav.cta} <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45 rtl:-scale-x-100" />
       </Link>

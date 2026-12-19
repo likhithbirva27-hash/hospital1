@@ -69,7 +69,6 @@ function App() {
             <Routes>
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/ar" element={<Layout lang="ar" />}>{publicRoutes}</Route>
               <Route path="/" element={<Layout lang="en" />}>{publicRoutes}</Route>
             </Routes>
             <Toaster position="top-center" />

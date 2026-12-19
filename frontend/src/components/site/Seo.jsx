@@ -3,19 +3,15 @@ import { useT } from "../../i18n";
 import { SITE, LOGO_URL } from "../../config/site";
 
 const enUrl = (p) => `${SITE.url}${p === "/" ? "/" : p}`;
-const arUrl = (p) => `${SITE.url}${p === "/" ? "/ar" : `/ar${p}`}`;
 
 export const Seo = ({ title, description, path }) => {
   const t = useT();
-  const url = t.lang === "ar" ? arUrl(path) : enUrl(path);
+  const url = enUrl(path);
   return (
     <Helmet htmlAttributes={{ lang: t.lang, dir: t.dir }}>
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
-      <link rel="alternate" hrefLang="en" href={enUrl(path)} />
-      <link rel="alternate" hrefLang="ar" href={arUrl(path)} />
-      <link rel="alternate" hrefLang="x-default" href={enUrl(path)} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={SITE.name} />
       <meta property="og:title" content={title} />
@@ -25,7 +21,6 @@ export const Seo = ({ title, description, path }) => {
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:locale" content={t.locale} />
-      <meta property="og:locale:alternate" content={t.lang === "ar" ? "en_US" : "ar_AE"} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
@@ -50,7 +45,7 @@ export const OrgSchema = () => {
     identifier: SITE.licenceNo,
     openingHours: SITE.hours.en,
     areaServed: ["Bangladesh", "Nepal", "Myanmar", "Africa", "Gulf countries", "Canada", "Australia", "United States"],
-    availableLanguage: ["English", "Arabic"],
+    availableLanguage: ["English"],
     sameAs: Object.values(SITE.social).filter(Boolean),
   };
   return (

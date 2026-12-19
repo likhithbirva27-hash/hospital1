@@ -39,7 +39,6 @@ async function render(url) {
       <HelmetProvider>
         <MemoryRouter initialEntries={[url]}>
           <Routes>
-            <Route path="/ar" element={<Layout lang="ar" />}>{routes}</Route>
             <Route path="/" element={<Layout lang="en" />}>{routes}</Route>
           </Routes>
         </MemoryRouter>
@@ -123,14 +122,4 @@ test("treatment page shows its prices, doctors and hospitals", async () => {
   expect(one(el, "treatment-doctors")).toBeTruthy();
   expect(one(el, "treatment-hospitals")).toBeTruthy();
   root.unmount();
-});
-
-test("arabic pages render the new sections in Arabic", async () => {
-  const { el, root } = await render("/ar/costs");
-  expect(el.textContent).toContain("تكاليف العلاج");
-  root.unmount();
-  const r2 = await render("/ar");
-  expect(one(r2.el, "hero-enquiry-form")).toBeTruthy();
-  expect(r2.el.textContent).toContain("احصل على خطة علاج");
-  r2.root.unmount();
 });

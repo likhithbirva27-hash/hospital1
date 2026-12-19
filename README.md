@@ -1,6 +1,6 @@
 # HealthCoCare website — handover guide
 
-Bilingual (English + Arabic) medical-tourism website for HealthCoCare, built with React. The enquiry form emails each enquiry (with any uploaded reports) to your team. An optional lead dashboard works when the backend is installed.
+English medical-tourism website for HealthCoCare, built with React. The enquiry form emails each enquiry (with any uploaded reports) to your team. An optional lead dashboard works when the backend is installed.
 
 ---
 
@@ -31,7 +31,7 @@ The site has a hospital directory (`/hospitals`), a doctor directory (`/doctors`
 
 ### Text and translations
 - English copy: `frontend/src/i18n/en.js`
-- Arabic copy: `frontend/src/i18n/ar.js` — **DRAFT: the Arabic text was machine-assisted and must be reviewed by a native Arabic speaker before launch.**
+- Arabic: removed for now (2026-12-19). To bring it back, revert the "Remove the Arabic version" commit, or restore `frontend/src/i18n/ar.js` and the `/ar` route from commit 80452c3.
 - Privacy policy and Terms of use (both languages) are **placeholder text for legal review** (in the same files, under `legal`).
 
 ---
@@ -53,7 +53,7 @@ Requirements: PHP 7.4+ with the `openssl` extension (standard on most hosts). No
 5. Visit `https://your-domain.com/contact`, send a test enquiry with a PDF attached, and check the inbox.
 
 Notes:
-- `.htaccess` makes deep links such as `/ar/about` work and blocks web access to `mail/config.php`.
+- `.htaccess` makes deep links such as `/about` work and blocks web access to `mail/config.php`.
 - `mail/.user.ini` raises the upload limit to 10 MB per file. If your host ignores it, set `upload_max_filesize = 10M` and `post_max_size = 60M` in cPanel → MultiPHP INI Editor.
 - The lead dashboard (`/admin`) is not available on shared hosting; it shows a short notice instead.
 - Remove the two `emergent` script tags at the bottom/top of `frontend/public/index.html` (the `emergent-main.js` script and the `posthog` block); they belong to the build platform.
@@ -115,7 +115,7 @@ Requirements: Ubuntu 22.04+, Python 3.11, MongoDB 6+, Node.js 18+, Nginx.
 ---
 
 ## 4. SEO checklist
-- `site.js → url` drives canonical URLs, hreflang (en / ar), Open Graph URLs and the JSON-LD business data.
+- `site.js → url` drives canonical URLs, Open Graph URLs and the JSON-LD business data.
 - Run `node scripts/generate-sitemap.js` after changing the domain; submit `https://your-domain.com/sitemap.xml` in Google Search Console.
 - Social preview image: `frontend/public/og-image.jpg` (1200×630).
 - Google Analytics: set `gaId` in `site.js`. Events tracked: `page_view`, `generate_lead`, `whatsapp_click`.

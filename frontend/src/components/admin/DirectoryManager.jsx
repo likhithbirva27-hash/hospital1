@@ -90,18 +90,14 @@ const HospitalFields = ({ item, setItem }) => (
       </div>
     </fieldset>
     <Text item={item} setItem={setItem} path="logo" label="Logo" hint="A path such as /images/partners/name.png or an https:// link" />
-    <LongText item={item} setItem={setItem} path="about.en" label="About (English)" />
-    <LongText item={item} setItem={setItem} path="about.ar" label="About (Arabic)" dir="rtl" />
+    <LongText item={item} setItem={setItem} path="about.en" label="About" />
   </>
 );
 
 const DoctorFields = ({ item, setItem, hospitals }) => (
   <>
     <Text item={item} setItem={setItem} path="name" label="Doctor's name" required />
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Text item={item} setItem={setItem} path="title.en" label="Position (English)" />
-      <Text item={item} setItem={setItem} path="title.ar" label="Position (Arabic)" />
-    </div>
+    <Text item={item} setItem={setItem} path="title.en" label="Position" />
     <div className="grid gap-4 sm:grid-cols-2">
       <Choice item={item} setItem={setItem} path="speciality" label="Speciality" options={TREATMENTS} />
       <Choice item={item} setItem={setItem} path="hospitalId" label="Hospital"
@@ -119,10 +115,7 @@ const DoctorFields = ({ item, setItem, hospitals }) => (
 const CostFields = ({ item, setItem }) => (
   <>
     <Choice item={item} setItem={setItem} path="treatment" label="Treatment" options={TREATMENTS} />
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Text item={item} setItem={setItem} path="procedure.en" label="Procedure (English)" required />
-      <Text item={item} setItem={setItem} path="procedure.ar" label="Procedure (Arabic)" />
-    </div>
+    <Text item={item} setItem={setItem} path="procedure.en" label="Procedure" required />
     <div className="grid gap-4 sm:grid-cols-3">
       <Text item={item} setItem={setItem} path="priceFromUsd" label="Price from (USD)" hint="Confirmed in writing by the hospital" />
       <Text item={item} setItem={setItem} path="stayIndia" label="Days in India" />

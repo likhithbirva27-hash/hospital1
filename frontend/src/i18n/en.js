@@ -2,7 +2,7 @@ import { SITE } from "../config/site";
 
 const en = {
   lang: "en", dir: "ltr", prefix: "", locale: "en_US",
-  nav: { treatments: "Treatments", hospitals: "Hospitals", how: "How it works", doctors: "Doctors", costs: "Costs", search: "Search", about: "About us", contact: "Contact", home: "Home", cta: "Get a free estimate", menu: "Menu", switchTo: "عربي", switchLabel: "اقرأ الموقع بالعربية" },
+  nav: { treatments: "Treatments", hospitals: "Hospitals", how: "How it works", doctors: "Doctors", costs: "Costs", search: "Search", about: "About us", contact: "Contact", home: "Home", cta: "Get a free estimate", menu: "Menu" },
   pill: "Medical Treatment in India",
   tagline: "We Serve With Integrity",
   wa: { chat: "Chat on WhatsApp", message: "Hello HealthCoCare, I would like to know about treatment in India." },
@@ -23,7 +23,7 @@ const en = {
     { title: `${SITE.licenceNo}`, text: `Licensed company in ${SITE.licenceCity.en}` },
     { title: `${SITE.partnerCount}`, text: "Partner hospitals in India" },
     { title: `${SITE.replyHours} hours`, text: "Reply from a named case manager" },
-    { title: "Your language", text: `Support in English, Arabic and ${SITE.otherLanguages.en}` },
+    { title: "Your language", text: `Support in English and ${SITE.otherLanguages.en}` },
   ],
   countries: { Bangladesh: "Bangladesh", Nepal: "Nepal", Myanmar: "Myanmar", "Gulf Countries": "Gulf Countries", Africa: "Africa", Canada: "Canada", Australia: "Australia", USA: "USA", Other: "Other" },
   specialities: { eyebrow: "Specialities", title: "Treatments our patients", accent: "travel for", intro: "Choose a speciality to learn what's involved and send your reports for an opinion from Indian specialists." },
