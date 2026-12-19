@@ -56,7 +56,6 @@ Notes:
 - `.htaccess` makes deep links such as `/ar/about` work and blocks web access to `mail/config.php`.
 - `mail/.user.ini` raises the upload limit to 10 MB per file. If your host ignores it, set `upload_max_filesize = 10M` and `post_max_size = 60M` in cPanel → MultiPHP INI Editor.
 - The lead dashboard (`/admin`) is not available on shared hosting; it shows a short notice instead.
-- Remove the two `emergent` script tags at the bottom/top of `frontend/public/index.html` (the `emergent-main.js` script and the `posthog` block); they belong to the build platform.
 
 ---
 
